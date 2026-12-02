@@ -1,0 +1,70 @@
+name: Build SummitTED Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'summitted_app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Release APK (Flutter Native)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Verify Flutter environment
+        working-directory: summitted_app
+        run: |
+          flutter --version
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build Android Release APK
+        working-directory: summitted_app
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk SummitTED-2026-v1.0.0.apk
+          ls -lh SummitTED-2026-v1.0.0.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SummitTED-2026-Android-APK
+          path: summitted_app/SummitTED-2026-v1.0.0.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="summitted-apk-latest"
+          TITLE="SummitTED 2026 Android APK (Native)"
+          NOTES="WebView içermeyen %100 native Flutter APK derlemesi (Commit: ${{ github.sha }})."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" summitted_app/SummitTED-2026-v1.0.0.apk --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" summitted_app/SummitTED-2026-v1.0.0.apk --title "$TITLE" --notes "$NOTES" --latest
+          fi

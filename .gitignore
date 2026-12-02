@@ -1,0 +1,21 @@
+.DS_Store
+Thumbs.db
+*.log
+
+# Native Flutter build artifacts & machine-local SDK config
+summitted_app/.dart_tool/
+summitted_app/build/
+summitted_app/.flutter-plugins
+summitted_app/.flutter-plugins-dependencies
+summitted_app/android/local.properties
+summitted_app/android/.gradle/
+summitted_app/android/app/debug/
+summitted_app/android/app/profile/
+summitted_app/android/app/release/
+
+# Local experimental drafts (keep repo clean)
+ted/
+tedu/
+tedu-app/
+tedu-dashboard/
+ted-kurumsal-taslak.html
