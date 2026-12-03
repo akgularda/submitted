@@ -25,6 +25,12 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     signingConfigs {
         create("release") {
             val ksPath = System.getenv("KEYSTORE_PATH") ?: "release.jks"
