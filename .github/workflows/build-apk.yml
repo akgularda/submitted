@@ -41,10 +41,34 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
 
+      - name: Generate Release Signing Keystore
+        working-directory: summitted_app/android/app
+        run: |
+          rm -f release.jks
+          keytool -genkeypair -v \
+            -keystore release.jks \
+            -storetype PKCS12 \
+            -alias summitted \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass summitted2026 \
+            -keypass summitted2026 \
+            -dname "CN=SummitTED 2026, OU=Career Center, O=TED University, L=Ankara, C=TR"
+
       - name: Build Android Release APK
         working-directory: summitted_app
+        env:
+          KEYSTORE_PATH: release.jks
+          KEYSTORE_PASS: summitted2026
+          KEY_ALIAS: summitted
+          KEY_PASS: summitted2026
         run: |
           flutter build apk --release
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk
+          fi
           cp build/app/outputs/flutter-apk/app-release.apk SummitTED-2026-v1.0.0.apk
           ls -lh SummitTED-2026-v1.0.0.apk
 

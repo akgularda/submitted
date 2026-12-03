@@ -339,7 +339,15 @@ class _PeerDeckCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('MÜSAİT: ${peer.availableSlots.take(2).join(" / ")}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                      Expanded(
+                        child: Text(
+                          'MÜSAİT: ${peer.availableSlots.take(2).join(" / ")}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Text('${index + 1} / $total', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
                     ],
                   ),

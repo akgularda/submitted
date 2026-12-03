@@ -248,20 +248,22 @@ class _PassScreenState extends State<PassScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('SummitTED 2026', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
-                Text('20–21 EKİM', style: TextStyle(color: Color(0xFF9FB0D4), fontSize: 11, fontWeight: FontWeight.w700)),
+                Flexible(child: Text('SummitTED 2026', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+                SizedBox(width: 8),
+                Text('TEDÜ ANKARA', style: TextStyle(color: Color(0xFF9FB0D4), fontSize: 11, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
           Container(
             width: double.infinity,
             color: isRed ? BrandColors.tedRed : BrandColors.teduNavy,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('ÖĞRENCİ / YETENEK', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-                Text(isRed ? 'KIRMIZI ZON · GENÇ LİDER' : 'MAVİ ZON ERİŞİMİ', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                const Flexible(child: Text('ÖĞRENCİ / YETENEK', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800))),
+                const SizedBox(width: 6),
+                Flexible(child: Text(isRed ? 'KIRMIZI ZON · GENÇ LİDER' : 'MAVİ ZON ERİŞİMİ', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800))),
               ],
             ),
           ),
@@ -299,12 +301,13 @@ class _PassScreenState extends State<PassScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             color: const Color(0xFF050A1B),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('AKREDİTE: ${s.checkedInGate}', style: const TextStyle(color: Color(0xFF9FB0D4), fontSize: 12, fontWeight: FontWeight.w700)),
+                Expanded(child: Text('AKREDİTE: ${s.checkedInGate}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF9FB0D4), fontSize: 11.5, fontWeight: FontWeight.w700))),
+                const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: () => setState(() => _flipped = true),
                   style: ElevatedButton.styleFrom(backgroundColor: BrandColors.tedRed, foregroundColor: Colors.white),

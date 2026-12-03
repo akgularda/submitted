@@ -53,7 +53,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('GENÇ LİDERLER AKADEMİSİ', style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
+            const Expanded(
+              child: Text('GENÇ LİDERLER AKADEMİSİ', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: 8),
             OutlinedButton(
               onPressed: widget.onBackHome,
               style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), minimumSize: Size.zero),
@@ -77,7 +80,10 @@ class _AcademyScreenState extends State<AcademyScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('İKİ BÖLGELİ ERİŞİM SİSTEMİ', style: TextStyle(color: Color(0xFFFF8A88), fontSize: 11, fontWeight: FontWeight.w800)),
+                  const Expanded(
+                    child: Text('İKİ BÖLGELİ ERİŞİM SİSTEMİ', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFFFF8A88), fontSize: 11, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 8),
                   Container(
                     color: s.isRedZoneCertified ? BrandColors.tedRed : BrandColors.teduNavy,
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -119,7 +125,15 @@ class _AcademyScreenState extends State<AcademyScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${m.code} · ${m.duration}', style: TextStyle(color: done ? BrandColors.emerald : BrandColors.teduNavy, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                        Expanded(
+                          child: Text(
+                            '${m.code} · ${m.duration}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: done ? BrandColors.emerald : BrandColors.teduNavy, fontSize: 10.5, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         Container(
                           color: done ? BrandColors.emerald : BrandColors.teduNavy,
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

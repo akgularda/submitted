@@ -40,10 +40,15 @@ class _HomeScreenState extends State<HomeScreen> {
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'KAMPÜS GÜNDEMİ & KURUMLAR',
-              style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1),
+            Expanded(
+              child: Text(
+                'KAMPÜS GÜNDEMİ & KURUMLAR',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 1),
+              ),
             ),
+            SizedBox(width: 8),
             Text(
               'ANKARA · TEDÜ',
               style: TextStyle(color: BrandColors.inkMuted, fontSize: 11, fontWeight: FontWeight.w700),
@@ -89,24 +94,30 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    color: BrandColors.tedRed,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    child: Text(
-                      _selectedDay == 1 ? 'GÜN 01 · 20 EKİM' : 'GÜN 02 · 21 EKİM',
-                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                  Flexible(
+                    child: Container(
+                      color: BrandColors.tedRed,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      child: Text(
+                        _selectedDay == 1 ? 'SAHNE & FUAYE' : '1:1 MEETING POINT',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     decoration: BoxDecoration(color: BrandColors.navyDeep, border: Border.all(color: Colors.white24)),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [1, 2].map((day) {
                         final active = _selectedDay == day;
                         return GestureDetector(
                           onTap: () => setState(() => _selectedDay = day),
                           child: Container(
                             color: active ? BrandColors.tedRed : Colors.transparent,
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             child: Text(
                               '$day. GÜN',
                               style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
@@ -231,11 +242,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text('FUAYE GALERİ', style: TextStyle(color: Color(0xFFFF7B79), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                                  const Flexible(
+                                    child: Text('FUAYE MP', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFFFF7B79), fontSize: 10, fontWeight: FontWeight.w800)),
+                                  ),
+                                  const SizedBox(width: 4),
                                   Container(
                                     color: BrandColors.tedRed,
                                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                    child: Text('${s.pendingIncomingCount} İSTEK', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                                    child: Text('${s.pendingIncomingCount}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
                                   ),
                                 ],
                               ),
@@ -273,7 +287,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('GENÇ LİDERLER · KIRMIZI ZON ÖN ELEME', style: TextStyle(color: Color(0xFFFF8A88), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  const Expanded(
+                    child: Text('GENÇ LİDERLER · KIRMIZI ZON ÖN ELEME', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFFFF8A88), fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 6),
                   Container(
                     color: s.isRedZoneCertified ? BrandColors.tedRed : BrandColors.teduNavy,
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

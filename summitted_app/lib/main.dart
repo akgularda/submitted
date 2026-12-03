@@ -98,20 +98,26 @@ class _SummitShellState extends State<SummitShell> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.local_fire_department, color: BrandColors.tedRed, size: 22),
-                      SizedBox(width: 6),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('TED ÜNİVERSİTESİ', style: TextStyle(color: Color(0xFF9FB0D4), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                          Text('SummitTED 2026', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ],
+                  const Expanded(
+                    child: Row(
+                      children: [
+                        Icon(Icons.local_fire_department, color: BrandColors.tedRed, size: 22),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('TED ÜNİVERSİTESİ', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFF9FB0D4), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                              Text('SummitTED 2026', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 6),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       GestureDetector(
                         onTap: () => _goTab('academy'),
@@ -170,8 +176,9 @@ class _SummitShellState extends State<SummitShell> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('20–21 EKİM 2026 · TED ÜNİVERSİTESİ', style: TextStyle(color: Color(0xFFC5D2EC), fontSize: 10.5, fontWeight: FontWeight.w700)),
-                  Text('FUAYE · MEETING POINT', style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                  Flexible(child: Text('TED ÜNİVERSİTESİ · ANKARA', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xFFC5D2EC), fontSize: 10.5, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 8),
+                  Flexible(child: Text('FUAYE · MEETING POINT', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800))),
                 ],
               ),
             ),

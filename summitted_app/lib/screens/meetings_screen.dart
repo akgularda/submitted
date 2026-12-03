@@ -31,8 +31,11 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('FUAYE · MEETING POINT (3D PLAN)', style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
-            Text('${s.occupiedTablesCount} / 24 MASA DOLU', style: const TextStyle(color: BrandColors.inkMuted, fontSize: 11, fontWeight: FontWeight.w700)),
+            const Expanded(
+              child: Text('FUAYE · MEETING POINT (3D PLAN)', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: BrandColors.tedRed, fontSize: 11.5, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: 8),
+            Text('${s.occupiedTablesCount} / 24 DOLU', style: const TextStyle(color: BrandColors.inkMuted, fontSize: 11, fontWeight: FontWeight.w700)),
           ],
         ),
         const SizedBox(height: 8),
