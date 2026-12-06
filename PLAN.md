@@ -177,6 +177,31 @@ flowchart TB
 | **Tek Güçlü VM (Minimum Önerilen)** | 8–16 vCPU, 32 GB RAM, 200 GB NVMe SSD, Ubuntu 24.04 LTS, 1 Gbps hat | 50.000 kayıtlı kullanıcı, ~8.000 eşzamanlı aktif kullanıcı (`p95 < 80 ms`) |
 | **2 Sunuculu Yüksek Erişilebilirlik (İdeal)** | VM-1 (App/Nginx/Redis: 8 vCPU, 16 GB RAM) + VM-2 (PostgreSQL + Yedek: 8 vCPU, 32 GB RAM, NVMe) | Sıfır tekil darboğaz, anlık otomatik yedekleme (`pg_dump` / WAL) |
 
+### 4.3 Sıfır Kesinti & "Öğlen Çökmez" Dayanıklılık Mimarisi (Zero-Downtime & Offline Kalkanı)
+
+Etkinlik gününün en yoğun anında (özellikle **12:00–13:30** öğle arası: sabah oturumlarının dağılması, yemek/stant yoğunluğu, 4'lü masa QR taramaları ve kampüs 4G/Wi-Fi tıkanması) sistemin **tak diye kapanıp kimseyi mağdur etmemesi** için 4 katmanlı koruma mimarisi zorunlu tutulur:
+
+#### A. Sunucu & Uygulama Düzeyinde Kesintisizlik (Zero Single Point of Failure)
+- **Çoklu API Replikası (`api-1`, `api-2`, `api-3`):** Tek bir API süreci çalışmaz; en az 2–3 bağımsız replica + otomatik `healthcheck` bulunur. Biri hata verse bile Nginx milisaniyede diğer replikaya aktarır, katılımcı hata görmez.
+- **Sıkı Kaynak İzolasyonu & OOM Koruması:** Her Docker container'ında kesin RAM/CPU üst sınırı vardır. Ağır işlemler (PDF sertifika, Excel lead export, etki raporu) **ayrı düşük öncelikli `worker` container'ında** çalışır; bir şirketin rapor indirmesi asla ana QR/check-in hattını yavaşlatamaz.
+- **Öncelikli Trafik Şeritleri (Graceful Degradation / Load Shedding):** Beklenmedik pik trafikte sistem tamamen çökmez; yalnızca ikincil görsel akışları otomatik gevşetir:
+  - **P0 · Asla Kesilmez:** QR Check-in, Katılımcı Kartı, 4'lü Masa/Yuvarlak Masa Doğrulama, İK Lead Kaydı.
+  - **P1 · Önbellekten (Redis/Nginx) Milisaniyede Sunulur:** Program, 3D/2D Harita, Stant Listesi, TR/EN Eğitim İçerikleri.
+  - **P2 · Yoğunlukta Otomatik Yavaşlatılır:** Canlı yoğunluk grafiklerinin yenileme aralığı (`3 sn → 15 sn`), toplu rapor indirme kuyruğu.
+- **Sorgu Kilit Koruması:** PostgreSQL'de `statement_timeout = 3000ms` ve `lock_timeout = 1500ms` zorunlu tutulur; takılı kalan tek bir sorgu asla veritabanını kilitleyemez.
+- **Disk & Log Koruması:** Otomatik günlük log rotasyonu (`logrotate`) + %75 disk doluluğunda erken alarm; disk dolup veritabanının kapanması yapısal olarak önlenir.
+- **Etkinlik Günü Kod Dondurma (Event-Day Freeze):** 24–25 Mart boyunca canlı sunucuya kod deploy edilmez; Senaryo A↔B, saat veya kontenjan değişiklikleri sunucuyu yeniden başlatmadan Redis üzerinden anlık yapılır.
+
+#### B. Kampüs İnterneti veya Sunucu Koparsa Bile Çalışan Offline-First Saha Kalkanı
+Öğlen 12:30'da kampüste baz istasyonu veya Wi-Fi tamamen çökse — hatta TEDÜ sunucusuna anlık erişilemese — bile **hiçbir katılımcı kapıda veya masada kalmaz**:
+- **Katılımcı Uygulaması (Flutter + PWA Offline Bilet):** Giriş yapan her kullanıcının telefonunda **Ed25519 kriptografik imzalı** kimlik, Mavi/Kırmızı Zon yetkisi, onaylı Yuvarlak Masa / Meeting Point saatleri, 2 günlük program ve 2D kampüs haritası yerel şifreli önbellekte tutulur → **0 internetle** açılır ve okutulur.
+- **4'lü Masa QR'larında Çevrimdışı Fallback:** Masa QR'ı okutulduğunda sunucuya 2.5 sn içinde ulaşılamazsa uygulama kullanıcının yerel imzalı biletini doğrulayıp ekranda **"Çevrimdışı Onaylı · Masa RT-02 (14:00)"** yeşil kartını açar, 5/15 dk kronometreyi yerelde başlatır ve taramayı arka plan kuyruğuna kaydeder.
+- **Görevli & İK Tarayıcı (Offline Public-Key Doğrulama):** Kapı görevlisi ve şirket İK cihazları sunucunun açık anahtarını (**Ed25519 Public Key**) cihazda taşır; sıfır internetle bile sahte vs. gerçek Kırmızı Zon QR'ını ayırt eder, İK notlarını yerel SQLite kuyruğuna yazar ve bağlantı dönünce tek veri kaybı olmadan senkronize eder.
+
+#### C. Sıcak Yedek (Warm-Standby) & Anlık İzleme
+- **Canlı Sağlık Paneli & Otomatik Alarm:** Prometheus + Grafana + Alertmanager ile CPU > %75, RAM > %80, PgBouncer kuyruğu > 20 veya `5xx` oranı > %0.5 olduğunda teknik nöbet ekibine anında bildirim düşer.
+- **15 Dakikalık WAL Yedek + Acil Yedek Sunucu (Failover):** Veritabanı her 15 dakikada yedeklenir; ana VM'de donanım arızası olursa önceden hazır sıcak yedek (warm-standby) VM veya bulut yedek düğümü DNS/proxy üzerinden dakikalar içinde devreye alınır.
+
 ---
 
 ## 5. Mobil Uygulama (Flutter) %100 Özellik Eşitliği
@@ -206,7 +231,7 @@ Tek bir **Flutter (Android & iOS)** uygulaması, kullanıcının rolüne göre d
 - **Faz 2 · Çift Dilli (TR/EN) Metin + Grafik Eğitim & Sınav Motoru:** 4 modülün akademik/sektörel içerik + SVG/Chart veri setleri, 60+ soruluk TR/EN soru bankası, sunucu puanlı `>= %80` sınav, otomatik portfolyo kontrolü ve imzalı Kırmızı Zon PDF sertifikası.
 - **Faz 3 · 4'lü Masa QR, Stant & Salon Operasyon Sistemi:** Dönen imzalı QR kartları, masa başı 4 bağımsız QR check-in + otomatik kronometre + yedek liste, çift yönlü stant QR, İK Lead Paneli, Canlı Q&A, Sektörel Pasaport, CV Kliniği, Senaryo A↔B canlı anahtarı ve baskıya hazır PDF QR kiti.
 - **Faz 4 · Flutter Mobil Uygulama Tam Entegrasyonu (Android & iOS):** Mevcut `summitted_app/` uygulamasının yeni TEDÜ sunucu API'sine bağlanması, native grafikli eğitim/sınav ekranları, rol bazlı (Katılımcı / İK / Görevli) tam modüller ve offline önbellek.
-- **Faz 5 · 50.000 Kullanıcı Yük Testi (`k6`) & Kampüs Saha Provası:** 50k kayıt, 5k eşzamanlı sınav, 1.000 QR/dk tarama simülasyonu, Senaryo A→B geçiş tatbikatı ve gerçek telefonlarla kampüs içi QR denemesi.
+- **Faz 5 · 50.000 Kullanıcı Yük Testi (`k6`), 4 Saatlik Öğlen Pik Soak Testi & Offline Kriz Provası:** 50k kayıt, 10k eşzamanlı oturum, 2.000 QR/dk tarama + aralıksız **4 saatlik bellek sızıntısı (soak) testi**, kasıtlı internet/sunucu kesintisiyle offline Ed25519 QR doğrulama tatbikatı, Senaryo A→B geçiş provası ve gerçek telefonlarla kampüs içi QR testi.
 
 ---
 
