@@ -204,38 +204,80 @@ Etkinlik gününün en yoğun anında (özellikle **12:00–13:30** öğle aras�
 
 ---
 
-## 5. Mobil Uygulama (Flutter) %100 Özellik Eşitliği
+## 5. Üç Özel Operasyon Paneli (Admin, Görevli ve Davetli Şirket)
 
-Tek bir **Flutter (Android & iOS)** uygulaması, kullanıcının rolüne göre dinamik arayüz sunar ve webdeki **tüm özellikleri eksiksiz** barındırır:
+Zirvenin tüm saha yönetimi karmaşadan uzak, net yetki sınırlarına sahip **3 operasyon paneli** (Web + Flutter Mobil App içinde rol bazlı tek uygulama) üzerinden yürütülür:
 
-| Modül | Katılımcı Modu | Kurumsal İK Modu | Görevli Modu |
-|---|:---:|:---:|:---:|
-| **Sign-Up / Login / OTP & TR-EN Dil** | Tam | Tam | Tam |
-| **4 Modül Metin + Native İnteraktif Grafik Eğitimleri** | Tam | — | — |
-| **Sunucu Puanlı Zamanlı Sınav (`>= %80`) & PDF Sertifika** | Tam | — | — |
-| **Dönen İmzalı Dijital QR Kartı (Offline Destekli)** | Tam | VIP Kart | Görevli Kartı |
-| **Native Kamera QR Tarayıcı (4'lü Masa, Salon, Stant, Kapı)** | Tam | Lead Tarama | Kapı/Zon Tarama |
-| **3D / 2D Kampüs Planı + Canlı Senaryo A↔B Güncelleme** | Tam | Tam | Tam |
-| **2 Günlük Program, Kişisel Takvim & Salon Canlı Q&A** | Tam | Tam | — |
-| **5 Dk Meeting Point, Yuvarlak Masa & No-Show Yedek Liste** | Tam | 1:1 Masalar | — |
-| **6 Sektörel Zon Keşif Pasaportu & CV Kliniği Slotu** | Tam | — | — |
-| **İK Aday Puanlama (1–5★), Not Alma & Excel/CSV Export** | — | Tam | — |
-| **Offline Kapı/Kırmızı Zon Doğrulama (`ALLOW/DENY`)** | — | — | Tam |
+### 5.1 Admin Paneli (`/admin/` + Mobil Admin Modu — En Az 10+ Yetkili Hesap)
+
+**Kariyer Merkezi ekibi, Davut Can Aslan, zirve koordinatörleri ve teknik nöbet ekibi** dahil en az **10+ bireysel yetkili hesap** (2FA/OTP korumalı) aynı anda çakışmadan çalışabilir.
+
+| Yetenek | Operasyonel Kapsam |
+|---|---|
+| **Çoklu Admin & Denetim İzi (Audit Log)** | 10+ ayrı yönetici hesabı (`SUPER_ADMIN` / `OPS_ADMIN`), eşzamanlı düzenleme çakışma koruması (*optimistic locking*) ve her işlemin (`kim, ne zaman, hangi masa/katılımcı`) kaydı. |
+| **Tam Katılımcı & Eğitim Görünürlüğü** | 40–50 bin katılımcı içinde anlık arama/filtreleme (Üniversite, Bölüm, Mavi/Kırmızı Zon, Sınav Puanı, Sertifika Kodu, Giriş Durumu), istisnai durumlarda manuel yetki verme veya iptal etme. |
+| **Masa, Stant & Oturum Atama Motoru** | Çok Amaçlı Salon Yuvarlak Masalarına (`RT-01..04`) şirket/moderatör ve aday atama, `MP-01..24` masa tahsis/kaydırma, `ST-01..60` kurumsal stantlarını 6 sektörel zon ve Senaryo A/B konumlarına yerleştirme. |
+| **Canlı Saha Komuta & Senaryo A↔B Anahtarı** | Kapı, salon, Yuvarlak Masa ve stant yoğunluklarını canlı izleme; tek tıkla **Senaryo A ↔ Senaryo B** geçişi; katılımcılara, şirketlere veya görevlilere hedefli anlık duyuru (`Push + Banner`). |
+| **Q&A Moderasyon, QR Baskı Kiti & Etki Raporu** | Salon Canlı Q&A soru onayı, tüm oda/stant/4'lü masa QR'ları için baskıya hazır PDF kiti üretimi ve zirve sonrası tam Etki Raporu (`.xlsx` / PDF) indirme. |
 
 ---
 
-## 6. Faz Bazlı Uygulama Yol Haritası (Onay Sonrası)
+### 5.2 Görevli Paneli (`/staff/` + Mobil Görevli Modu — Sahadaki Görevliler)
+
+Kapılar, Kırmızı Zon fuayesi, salon girişleri ve yönlendirme noktalarındaki saha görevlileri için **kalabalıkta 1 saniyede kullanılabilen** sade operasyon ekranı:
+
+- **Hızlı & Offline QR Doğrulayıcı:** Kamera açıldığında 0.3 saniyede tarar; tam ekran **YEŞİL (`GEÇİŞ ONAYLI` + ad/zon/masa)** veya **KIRMIZI (`YETKİ YOK / ÇİFT GİRİŞ / FARKLI SAAT`)** + ses/titreşim verir. İnternet koparsa cihazdaki **Ed25519 Public Key** ile çevrimdışı doğrulamaya devam eder.
+- **Manuel İsim / Kod Doğrulama (Yedek):** Telefonunun şarjı biten katılımcı için ad-soyad veya kodla anlık yetki/masa kontrolü *(KVKK gereği yalnızca doğrulama gösterir, toplu liste indirilemez)*.
+- **Görev Noktası & Tek Tık Destek Çağrısı:** Görevli noktasını seçer (`Gate-1..3`, `Kırmızı Zon`, `Spor Salonu`, `Çok Amaçlı Salon`, `Alt Geçit`), yoğunluk veya teknik arıza durumunda Admin Komuta Merkezine konumlu uyarı gönderir.
+
+---
+
+### 5.3 Davetli Şirket Paneli (`/kurumsal/` + Mobil Kurumsal Modu — Katılımcı Şirketler)
+
+Zirveye davetli 50–60 şirket ve İK/mühendislik temsilcilerinin gün boyunca **hiç karışıklık yaşamadan** tüm akışını yönettiği şirket özel ekranı:
+
+- **"Saat Kaçta Hangi Masadayım?" Kişisel Şirket Programı:**
+  - **Stant Bilgisi:** Stant numarası (`ST-XX`), sektörel renk zonu, hem **Senaryo A** hem **Senaryo B** konumu ve tek tıkla kampüs haritasında gösterim.
+  - **Yuvarlak Masa Takvimi:** Çok Amaçlı Salon'da şirketin moderatör/konuk olduğu saatler (`ör. 24 Mart 14:00–15:30 · Masa 02`), masaya atanan 12 adayın ön profilleri ve 4'lü QR üzerinden masaya oturanların canlı takibi.
+  - **1:1 Meeting Point (`MP-01..24`) Yönetimi:** Öğrencilerden gelen 5/15 dk görüşme isteklerini onaylama/reddetme/saat önerme ve atanan masa numarasını 15 dk önceden bildirimle alma.
+  - **Sahne & Medya Hatırlatıcı:** Varsa konuşma, panel veya RadioTEDU Canlı Yayın / YouTube Cebi röportaj saati.
+- **Stant QR Aday Değerlendirme & KVKK Onaylı Export:**
+  - Öğrenci QR'ını okutarak profil/Kırmızı Zon puanı/CV görme, `1–5★` + etiket (`Staj`, `MT`, `Aday Müh.`) + mülakat notu ekleme (çevrimdışı kuyruk destekli).
+  - Yalnızca kendi standı/masasıyla etkileşen onaylı adayların **Excel (`.xlsx`) / CSV** listesini tek tıkla indirme *(diğer şirketlerden %100 veri izolasyonu)*.
+- **Şirket Ekibi & Gate-3 VIP Kartı:** Aynı kurumdan gelen tüm temsilcilerin Gate-3 VIP protokol QR kartlarını ve ortak aday not havuzunu tek kurum çatısında yönetme.
+
+---
+
+## 6. Mobil Uygulama (Flutter) %100 Özellik Eşitliği
+
+Tek bir **Flutter (Android & iOS)** uygulaması, giriş yapan kullanıcının rolüne göre ilgili paneli açar ve webdeki **tüm özellikleri eksiksiz** barındırır:
+
+| Modül | Katılımcı | Davetli Şirket | Görevli | Admin (10+ Kişi) |
+|---|:---:|:---:|:---:|:---:|
+| **Sign-Up / Login / OTP & TR-EN Dil** | Tam | Tam | Tam | 2FA / OTP |
+| **4 Modül Metin + Native Grafik Eğitim & `>= %80` Sınav** | Tam | — | — | İçerik & İstatistik |
+| **Dönen İmzalı Dijital QR Kartı (Offline Destekli)** | Mavi/Kırmızı | Gate-3 VIP | Görevli | Tam Yetki |
+| **Native Kamera QR Tarayıcı (4'lü Masa, Salon, Stant, Kapı)** | Tam | Aday Tarama | Kapı/Zon | Tüm QR'lar |
+| **3D / 2D Kampüs Planı + Canlı Senaryo A↔B** | Görüntüleme | Stant/Masa Konumu | Görev Noktası | Canlı Geçiş Kontrolü |
+| **"Saat Kaçta Hangi Masa?" Takvimi, MP & Yuvarlak Masa** | Kişisel Takvim | Şirket Masa Akışı | Masa Kontrol | Atama & Düzenleme |
+| **Salon Canlı Q&A, 6 Sektörel Pasaport & CV Kliniği** | Tam | — | — | Moderasyon |
+| **Aday Puanlama (1–5★), Not & KVKK Excel/CSV Export** | — | Kendi Adayları | — | Genel Etki Raporu |
+| **Offline Doğrulama & Kuyruklama (`Ed25519`)** | Bilet & Masa | Lead Kuyruğu | Kapı & Zon | Sağlık & Alarm |
+
+---
+
+## 7. Faz Bazlı Uygulama Yol Haritası (Onay Sonrası)
 
 - **Faz 0 · TEDÜ Altyapı & Domain Hazırlığı:** TEDÜ Bilgi İşlem'den Linux VM, alan adı (`summit.tedu.edu.tr` veya `arda-akgul.com` alt alanı), TLS sertifikası ve SMTP/Mail Relay erişiminin alınması; Docker Compose + Prometheus/Grafana kurulumu.
-- **Faz 1 · Çekirdek Backend & Herkese Açık Auth:** PostgreSQL şeması (`users`, `modules`, `questions`, `attempts`, `passes`, `rooms`, `tables_4qr`, `stands`, `qr_scans`, `meetings`, `waitlist`, `leads`, `qa_questions`, `cv_slots`), Redis katmanı, OTP e-posta kuyruğu ve TR/EN API.
+- **Faz 1 · Çekirdek Backend & Herkese Açık Auth:** PostgreSQL şeması (`users`, `admin_audit_logs`, `modules`, `questions`, `attempts`, `passes`, `rooms`, `tables_4qr`, `stands`, `qr_scans`, `meetings`, `waitlist`, `leads`, `qa_questions`, `cv_slots`), Redis katmanı, OTP e-posta kuyruğu ve TR/EN API.
 - **Faz 2 · Çift Dilli (TR/EN) Metin + Grafik Eğitim & Sınav Motoru:** 4 modülün akademik/sektörel içerik + SVG/Chart veri setleri, 60+ soruluk TR/EN soru bankası, sunucu puanlı `>= %80` sınav, otomatik portfolyo kontrolü ve imzalı Kırmızı Zon PDF sertifikası.
-- **Faz 3 · 4'lü Masa QR, Stant & Salon Operasyon Sistemi:** Dönen imzalı QR kartları, masa başı 4 bağımsız QR check-in + otomatik kronometre + yedek liste, çift yönlü stant QR, İK Lead Paneli, Canlı Q&A, Sektörel Pasaport, CV Kliniği, Senaryo A↔B canlı anahtarı ve baskıya hazır PDF QR kiti.
-- **Faz 4 · Flutter Mobil Uygulama Tam Entegrasyonu (Android & iOS):** Mevcut `summitted_app/` uygulamasının yeni TEDÜ sunucu API'sine bağlanması, native grafikli eğitim/sınav ekranları, rol bazlı (Katılımcı / İK / Görevli) tam modüller ve offline önbellek.
+- **Faz 3 · 4'lü Masa QR, 3 Operasyon Paneli & Saha Sistemi:** Admin Paneli (10+ yetkili, masa/stant atama, Senaryo A↔B, audit log, PDF QR kiti), Görevli Paneli (offline `ALLOW/DENY` tarayıcı), Davetli Şirket Paneli (masa/saat takvimi + İK lead/Excel export), Canlı Q&A, Sektörel Pasaport ve CV Kliniği.
+- **Faz 4 · Flutter Mobil Uygulama Tam Entegrasyonu (Android & iOS):** Mevcut `summitted_app/` uygulamasının yeni TEDÜ sunucu API'sine bağlanması, native grafikli eğitim/sınav ekranları, 4 rol modu (*Katılımcı / Davetli Şirket / Görevli / Admin*) ve offline önbellek.
 - **Faz 5 · 50.000 Kullanıcı Yük Testi (`k6`), 4 Saatlik Öğlen Pik Soak Testi & Offline Kriz Provası:** 50k kayıt, 10k eşzamanlı oturum, 2.000 QR/dk tarama + aralıksız **4 saatlik bellek sızıntısı (soak) testi**, kasıtlı internet/sunucu kesintisiyle offline Ed25519 QR doğrulama tatbikatı, Senaryo A→B geçiş provası ve gerçek telefonlarla kampüs içi QR testi.
 
 ---
 
-## 7. Başlamadan Önce Son Kontrol Listesi (TEDÜ IT & İçerik)
+## 8. Başlamadan Önce Son Kontrol Listesi (TEDÜ IT & İçerik)
 
 Bu planı onayladığınızda ilk adım olarak sadece şu 3 dış bağımlılığı netleştirerek Faz 0'a geçebiliriz:
 1. **Sunucu Erişimi & Alan Adı:** TEDÜ sunucusunun işletim sistemi (Ubuntu/Debian), donanım özellikleri (CPU/RAM/SSD) ve hedef domain (`summit.tedu.edu.tr` vb.).
